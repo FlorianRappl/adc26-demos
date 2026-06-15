@@ -1,0 +1,63 @@
+﻿@{
+    ViewData["Title"] = "Home Page";
+}
+
+<div class="text-center">
+    <form>
+        <div>
+            <textarea id="expression" placeholder="Enter Mages expression..."></textarea>
+        </div>
+        <div>
+            <button>Eval</button>
+        </div>
+    </form>
+    <div id="result">
+        <output id="resultOutput"></output>
+    </div>
+    <div id="examples">
+        <h2>Beispiele</h2>
+        <ul>
+            <li><code>17^2 - 1</code></li>
+            <li><code>sin(pi/2)</code></li>
+            <li><code>isprime(7)</code></li>
+            <li><code>var x = 10; x * 2</code></li>
+            <li><code>var calc = n => isprime(n^2 + n + 41); calc(10)</code></li>
+            <li><code>currentUser.id</code></li>
+            <li><code>orders
+  .where(o => o.userId == currentUser.id)
+  .select(o => new { id: o.id, total: o.total })</code></li>
+            <li><code>orders
+  .where(o => o.userId == currentUser.id)
+  .where(o => o.total > 100)
+  .select(o => o.id)
+</code></li>
+        </ul>
+    </div>
+</div>
+
+<script>
+document.querySelectorAll("#examples li").forEach(li => {
+    li.addEventListener("click", () => {
+        const textarea = document.querySelector("#expression");
+        textarea.value = li.textContent;
+    });
+});
+document.querySelector("form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const textarea = document.querySelector("#expression");
+    const expression = textarea.value;
+    const response = await fetch("/api/query", {
+        method: "POST",
+        body: expression,
+    });
+
+    if (response.ok) {
+        textarea.value = "";
+    }
+
+    const result = await response.json();
+    const output = document.querySelector("#resultOutput");
+    output.textContent = JSON.stringify(result, null, 2);
+    console.log('Result from query operation', result);
+});
+</script>
